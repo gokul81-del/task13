@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>JS Logic Lab — Conditionals & Loops</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,700;0,900;1,300;1,700&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cream:#f5f0e8;
+  --paper:#faf7f2;
+  --ink:#1a1208;
+  --rust:#c94a2a;
+  --gold:#d4a017;
+  --forest:#2d5a27;
+  --slate:#4a5568;
+  --muted:#8a7e6e;
+  --border:#d6ccb8;
+  --card:#ffffff;
+  --serif:'Fraunces',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+html{scroll-behavior:smooth}
+body{
+  background:var(--cream);
+  color:var(--ink);
+  font-family:var(--serif);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* paper texture */
+body::before{
+  content:'';position:fixed;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  pointer-events:none;z-index:1000;opacity:0.6;
+}
+
+/* ── HEADER ── */
+header{
+  border-bottom:2px solid var(--ink);
+  padding:0 3rem;
+  display:flex;align-items:center;justify-content:space-between;
+  height:72px;
+  background:var(--paper);
+  position:sticky;top:0;z-index:100;
+}
+.logo{font-size:1.1rem;font-weight:900;letter-spacing:-0.02em;}
+.logo span{color:var(--rust);}
+nav{display:flex;gap:2rem;}
+nav a{
+  font-family:var(--mono);font-size:0.72rem;color:var(--slate);
+  text-decoration:none;letter-spacing:0.08em;text-transform:uppercase;
+  transition:color 0.2s;
+}
+nav a:hover{color:var(--rust);}
+
+/* ── HERO ── */
+.hero{
+  padding:5rem 3rem 4rem;
+  max-width:1200px;margin:0 auto;
+  display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;
+}
+.hero-text{}
+.eyebrow{
+  font-family:var(--mono);font-size:0.72rem;
+  letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--rust);margin-bottom:1.2rem;
+  display:flex;align-items:center;gap:10px;
+}
+.eyebrow::before{content:'';display:block;width:32px;height:1px;background:var(--rust);}
+h1{
+  font-size:clamp(3.5rem,6vw,5.5rem);
+  font-weight:900;line-height:0.92;
+  letter-spacing:-0.04em;
+  margin-bottom:1.5rem;
+}
+h1 em{font-style:italic;color:var(--rust);}
+.hero-sub{
+  font-family:var(--mono);font-size:0.82rem;color:var(--muted);
+  line-height:1.8;max-width:380px;
+}
+.hero-visual{
+  position:relative;
+  background:var(--ink);color:#f0e8d0;
+  border-radius:4px;
+  padding:1.8rem;
+  font-family:var(--mono);font-size:0.78rem;line-height:1.9;
+  box-shadow:8px 8px 0 var(--rust);
+  animation:fadeSlide 0.8s 0.2s ease both;
+}
+@keyframes fadeSlide{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+.code-line{display:block;}
+.kw{color:#ff9060;}
+.fn{color:#ffd080;}
+.str{color:#80d0a0;}
+.num{color:#80c0ff;}
+.cm{color:#666;font-style:italic;}
+
+/* ── SECTION ── */
+.section{padding:4rem 3rem;max-width:1200px;margin:0 auto;}
+.section-header{
+  display:flex;align-items:baseline;gap:1.5rem;
+  border-bottom:2px solid var(--ink);
+  padding-bottom:1rem;margin-bottom:3rem;
+}
+.section-num{
+  font-family:var(--mono);font-size:4rem;font-weight:300;
+  color:var(--border);line-height:1;
+}
+.section-title{font-size:2rem;font-weight:700;line-height:1.1;}
+.section-title em{font-style:italic;color:var(--rust);}
+
+/* ── LAB CARDS ── */
+.lab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:1.5rem;}
+.lab-card{
+  background:var(--card);
+  border:1.5px solid var(--border);
+  border-radius:4px;
+  overflow:hidden;
+  transition:transform 0.25s,box-shadow 0.25s;
+}
+.lab-card:hover{transform:translateY(-4px);box-shadow:6px 6px 0 var(--ink);}
+.lab-card-head{
+  background:var(--ink);color:var(--cream);
+  padding:1rem 1.5rem;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.lab-card-head h3{font-size:0.9rem;font-weight:700;letter-spacing:-0.01em;}
+.lab-card-head .tag{
+  font-family:var(--mono);font-size:0.65rem;letter-spacing:0.1em;
+  background:var(--rust);color:#fff;
+  padding:2px 8px;border-radius:2px;text-transform:uppercase;
+}
+.lab-body{padding:1.5rem;}
+
+/* inputs */
+.lab-input{
+  width:100%;padding:10px 14px;
+  border:1.5px solid var(--border);border-radius:3px;
+  font-family:var(--mono);font-size:0.9rem;
+  background:var(--paper);color:var(--ink);
+  outline:none;transition:border-color 0.2s;
+}
+.lab-input:focus{border-color:var(--rust);}
+.lab-btn{
+  display:inline-block;padding:10px 22px;
+  background:var(--ink);color:var(--cream);
+  font-family:var(--mono);font-size:0.78rem;
+  border:none;border-radius:3px;cursor:pointer;
+  letter-spacing:0.06em;text-transform:uppercase;
+  transition:all 0.2s;
+}
+.lab-btn:hover{background:var(--rust);}
+.lab-btn:active{transform:scale(0.97);}
+.lab-row{display:flex;gap:0.75rem;margin-top:0.75rem;flex-wrap:wrap;}
+label{
+  font-family:var(--mono);font-size:0.7rem;
+  text-transform:uppercase;letter-spacing:0.1em;
+  color:var(--muted);display:block;margin-bottom:6px;
+}
+
+/* result box */
+.result-box{
+  margin-top:1rem;padding:12px 14px;
+  background:var(--paper);border:1px solid var(--border);
+  border-radius:3px;font-family:var(--mono);font-size:0.82rem;
+  min-height:44px;line-height:1.6;
+  transition:all 0.3s;
+}
+.result-box.ok{border-left:3px solid var(--forest);color:var(--forest);}
+.result-box.warn{border-left:3px solid var(--gold);color:#8a6200;}
+.result-box.err{border-left:3px solid var(--rust);color:var(--rust);}
+.result-box.info{border-left:3px solid var(--slate);color:var(--slate);}
+
+/* ── VISUALIZER ── */
+.viz-container{
+  border:1.5px solid var(--border);border-radius:4px;
+  overflow:hidden;background:var(--card);
+}
+.viz-toolbar{
+  background:var(--ink);color:var(--cream);
+  padding:0.75rem 1.5rem;
+  display:flex;gap:1rem;align-items:center;flex-wrap:wrap;
+}
+.viz-toolbar label{color:#aaa;margin:0;}
+.viz-canvas{
+  padding:1.5rem;min-height:200px;
+  display:flex;align-items:flex-end;gap:6px;
+  flex-wrap:wrap;
+}
+.bar{
+  background:var(--rust);border-radius:3px 3px 0 0;
+  transition:height 0.4s cubic-bezier(.34,1.56,.64,1),background 0.3s;
+  display:flex;flex-direction:column;align-items:center;justify-content:flex-end;
+  padding-bottom:4px;
+  font-family:var(--mono);font-size:0.6rem;color:#fff;
+  min-width:32px;position:relative;
+  cursor:default;
+}
+.bar:hover{background:var(--forest);}
+.bar .bar-val{position:absolute;top:-18px;font-size:0.6rem;color:var(--muted);}
+
+/* ── FOR LOOP TABLE ── */
+.loop-table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:0.78rem;}
+.loop-table th{
+  text-align:left;padding:8px 12px;
+  background:var(--ink);color:var(--cream);
+  font-weight:500;letter-spacing:0.06em;
+}
+.loop-table td{padding:8px 12px;border-bottom:1px solid var(--border);}
+.loop-table tr:nth-child(even) td{background:var(--paper);}
+.loop-table tr.highlight td{background:#fff3cd;font-weight:600;}
+
+/* ── SWITCH DEMO ── */
+.season-display{
+  text-align:center;padding:2rem;
+  border:1.5px solid var(--border);border-radius:4px;
+  background:var(--paper);transition:all 0.5s;
+  margin-top:1rem;
+}
+.season-icon{font-size:4rem;display:block;margin-bottom:0.5rem;line-height:1;}
+.season-name{font-size:1.4rem;font-weight:700;letter-spacing:-0.02em;}
+.season-desc{font-family:var(--mono);font-size:0.75rem;color:var(--muted);margin-top:6px;}
+.season-tabs{display:flex;gap:0;}
+.s-tab{
+  flex:1;padding:10px;
+  font-family:var(--mono);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;
+  border:1.5px solid var(--border);background:var(--paper);color:var(--muted);
+  cursor:pointer;transition:all 0.2s;border-right:none;
+}
+.s-tab:first-child{border-radius:3px 0 0 3px;}
+.s-tab:last-child{border-right:1.5px solid var(--border);border-radius:0 3px 3px 0;}
+.s-tab.active{background:var(--ink);color:var(--cream);border-color:var(--ink);}
+.s-tab:hover:not(.active){color:var(--rust);border-color:var(--rust);}
+
+/* ── FizzBuzz ── */
+.fizz-grid{
+  display:flex;flex-wrap:wrap;gap:6px;
+  max-height:260px;overflow-y:auto;
+  padding:4px;
+}
+.fizz-cell{
+  width:44px;height:44px;
+  border-radius:3px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:0.7rem;font-weight:500;
+  transition:transform 0.2s,background 0.3s;
+  cursor:default;
+  animation:popIn 0.3s ease both;
+}
+@keyframes popIn{from{opacity:0;transform:scale(0.6)}to{opacity:1;transform:scale(1)}}
+.fizz-cell:hover{transform:scale(1.15);}
+.fizz-cell.fizzbuzz{background:#1a1208;color:#f5f0e8;}
+.fizz-cell.fizz{background:var(--rust);color:#fff;}
+.fizz-cell.buzz{background:var(--forest);color:#fff;}
+.fizz-cell.plain{background:var(--border);color:var(--ink);}
+
+/* ── PRIME SIEVE ── */
+.sieve-grid{
+  display:flex;flex-wrap:wrap;gap:4px;
+  max-height:200px;overflow-y:auto;
+}
+.sieve-cell{
+  width:36px;height:36px;
+  border-radius:3px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);font-size:0.62rem;
+  transition:all 0.2s;
+}
+.sieve-cell.prime{background:var(--ink);color:var(--cream);font-weight:600;}
+.sieve-cell.composite{background:var(--border);color:var(--muted);text-decoration:line-through;}
+
+/* ── PATTERN GEN ── */
+.pattern-out{
+  font-family:var(--mono);font-size:0.75rem;line-height:1.5;
+  background:var(--ink);color:#f0e8d0;
+  padding:1.2rem 1.5rem;border-radius:4px;
+  white-space:pre;overflow:auto;
+  min-height:80px;max-height:200px;
+}
+.pattern-controls{display:flex;gap:1rem;align-items:flex-end;flex-wrap:wrap;margin-bottom:1rem;}
+.p-btn{
+  padding:8px 18px;
+  border:1.5px solid var(--border);border-radius:3px;
+  background:var(--paper);color:var(--ink);
+  font-family:var(--mono);font-size:0.7rem;text-transform:uppercase;letter-spacing:0.08em;
+  cursor:pointer;transition:all 0.2s;
+}
+.p-btn.active,.p-btn:hover{background:var(--ink);color:var(--cream);border-color:var(--ink);}
+
+/* ── GRADE CALC ── */
+.grade-meter{
+  height:12px;border-radius:6px;
+  background:var(--border);margin-top:1rem;overflow:hidden;
+}
+.grade-fill{
+  height:100%;border-radius:6px;
+  background:var(--rust);
+  transition:width 0.5s cubic-bezier(.34,1.2,.64,1),background 0.5s;
+}
+.grade-letter{
+  font-size:4rem;font-weight:900;letter-spacing:-0.05em;
+  line-height:1;text-align:center;margin:0.5rem 0;
+  transition:color 0.4s;
+}
+.grade-msg{font-family:var(--mono);font-size:0.75rem;text-align:center;color:var(--muted);}
+
+/* ── WHILE LOOP ── */
+.collatz-vis{
+  display:flex;align-items:flex-end;gap:3px;
+  height:120px;overflow-x:auto;overflow-y:hidden;
+  padding-bottom:4px;
+}
+.c-bar{
+  background:var(--rust);border-radius:2px 2px 0 0;
+  min-width:8px;flex-shrink:0;
+  transition:height 0.4s ease;
+}
+
+/* ── DIVIDER ── */
+.divider{
+  max-width:1200px;margin:0 auto;
+  height:1px;background:var(--border);
+}
+
+/* ── FOOTER ── */
+footer{
+  background:var(--ink);color:var(--cream);
+  padding:3rem;text-align:center;
+  font-family:var(--mono);font-size:0.75rem;
+  letter-spacing:0.06em;
+}
+footer span{color:var(--gold);}
+
+/* ── SCROLL REVEAL ── */
+.reveal{opacity:0;transform:translateY(24px);transition:opacity 0.6s ease,transform 0.6s ease;}
+.reveal.on{opacity:1;transform:none;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">JS <span>Logic</span> Lab</div>
+  <nav>
+    <a href="#conditionals">Conditionals</a>
+    <a href="#loops">Loops</a>
+    <a href="#combined">Combined</a>
+  </nav>
+</header>
+
+<!-- ── HERO ── -->
+<section class="hero">
+  <div class="hero-text">
+    <div class="eyebrow">JavaScript Fundamentals</div>
+    <h1>Control <em>Flow</em> &amp; Logic</h1>
+    <p class="hero-sub">// Explore if-else, switch statements, for loops, while loops, do-while, and nested constructs — all running live in your browser.</p>
+  </div>
+  <div class="hero-visual">
+    <span class="code-line"><span class="cm">// conditionals decide the path</span></span>
+    <span class="code-line"><span class="kw">if</span> (score &gt;= 90) {</span>
+    <span class="code-line">&nbsp;&nbsp;<span class="fn">grade</span> = <span class="str">"A"</span>;</span>
+    <span class="code-line">} <span class="kw">else if</span> (score &gt;= 70) {</span>
+    <span class="code-line">&nbsp;&nbsp;<span class="fn">grade</span> = <span class="str">"B"</span>;</span>
+    <span class="code-line">} <span class="kw">else</span> { <span class="fn">grade</span> = <span class="str">"F"</span>; }</span>
+    <span class="code-line">&nbsp;</span>
+    <span class="code-line"><span class="cm">// loops repeat the work</span></span>
+    <span class="code-line"><span class="kw">for</span> (<span class="kw">let</span> i = <span class="num">0</span>; i &lt; arr.length; i++) {</span>
+    <span class="code-line">&nbsp;&nbsp;<span class="fn">process</span>(arr[i]);</span>
+    <span class="code-line">}</span>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════
+     SECTION 1 — CONDITIONALS
+════════════════════════════════════ -->
+<section class="section reveal" id="conditionals">
+  <div class="section-header">
+    <div class="section-num">01</div>
+    <div class="section-title">Conditional <em>Statements</em></div>
+  </div>
+  <div class="lab-grid">
+
+    <!-- IF / ELSE IF / ELSE — Grade Calculator -->
+    <div class="lab-card">
+      <div class="lab-card-head">
+        <h3>Grade Calculator</h3>
+        <span class="tag">if / else if / else</span>
+      </div>
+      <div class="lab-body">
+        <label>Enter your score (0–100)</label>
+        <input class="lab-input" type="number" id="scoreInput" min="0" max="100" placeholder="e.g. 87" oninput="calcGrade()"/>
+        <div class="grade-letter" id="gradeLetter" style="color:var(--border)">—</div>
+        <div class="grade-meter"><div class="grade-fill" id="gradeFill" style="width:0%"></div></div>
+        <div class="grade-msg" id="gradeMsg">Enter a score to see your grade</div>
+        <div class="result-box info" id="gradeCode" style="margin-top:1rem;font-size:0.72rem;"></div>
+      </div>
+    </div>
+
+    <!-- SWITCH — Seasons -->
+    <div class="lab-card">
+      <div class="lab-card-head">
+        <h3>Season Selector</h3>
+        <span class="tag">switch</span>
+      </div>
+      <div class="lab-body">
+        <div class="season-tabs" id="seasonTabs">
+          <button class="s-tab" onclick="setSeason(3)">Spring</button>
+          <button class="s-tab" onclick="setSeason(6)">Summer</button>
+          <button class="s-tab" onclick="setSeason(9)">Autumn</button>
+          <button class="s-tab active" onclick="setSeason(12)">Winter</button>
+        </div>
+        <div class="season-display" id="seasonDisplay">
+          <span class="season-icon" id="seasonIcon">❄️</span>
+          <div class="season-name" id="seasonName">Winter</div>
+          <div class="season-desc" id="seasonDesc">Dec · Jan · Feb — Cold &amp; frosty days</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TERNARY — Odd/Even + Sign -->
+    <div class="lab-card">
+      <div class="lab-card-head">
+        <h3>Number Analyser</h3>
+        <span class="tag">ternary · nested if</span>
+      </div>
+      <div class="lab-body">
+        <label>Enter any integer</label>
+        <div style="display:flex;gap:0.5rem;">
+          <input class="lab-input" type="number" id="numInput" placeholder="e.g. −42" oninput="analyseNum()"/>
+        </div>
+        <div class="result-box" id="numResult" style="margin-top:1rem;">Awaiting input…</div>
+      </div>
+    </div>
+
+    <!-- NULLISH / OPTIONAL — Safe Access -->
+    <div class="lab-card">
+      <div class="lab-card-head">
+        <h3>Truthy / Falsy Tester</h3>
+        <span class="tag">truthy · falsy · ??</span>
+      </div>
+      <div class="lab-body">
+        <label>Type a value (leave blank = empty string)</label>
+        <input class="lab-input" type="text" id="truthyInput" placeholder='e.g. 0, null, "hello", false'/>
+        <div class="lab-row">
+          <button class="lab-btn" onclick="testTruthy()">Evaluate</button>
+          <button class="lab-btn" style="background:var(--slate)" onclick="setTruthyVal('0')">0</button>
+          <button class="lab-btn" style="background:var(--slate)" onclick="setTruthyVal('null')">null</button>
+          <button class="lab-btn" style="background:var(--slate)" onclick="setTruthyVal('hello')">hello</button>
+        </div>
+        <div class="result-box" id="truthyResult" style="margin-top:0.75rem;">Enter a value and hit Evaluate</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════
+     SECTION 2 — LOOPS
+════════════════════════════════════ -->
+<section class="section reveal" id="loops">
+  <div class="section-header">
+    <div class="section-num">02</div>
+    <div class="section-title">Looping <em>Constructs</em></div>
+  </div>
+  <div class="lab-grid">
+
+    <!-- FOR LOOP — Multiplication Table -->
+    <div class="lab-card">
+      <div class="lab-card-head">
+        <h3>Multiplication Table</h3>
+        <span class="tag">for loop</span>
+      </div>
+      <div class="lab-body">
+        <label>Choose a number (1–12)</label>
+        <div style="display:flex;gap:0.5rem;align-items:center;">
+          <input class="lab-input" type="number" id="multNum" min="1" max="12" value="7" style="max-width:100px;" oninput="buildTable()"/>
+          <span style="font-family:var(--mono);font-size:0.8rem;color:var(--muted);">× 1 to 12</span>
+        </div>
+        <div style="overflow:auto;margin-top:1rem;border:1px solid var(--border);border-radius:3px;">
+          <table class="loop-table" id="multTable"></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- WHILE LOOP — Collatz Conjecture -->
+    <div class="lab-card">
+      <div class="lab-card-head">
+        <h3>Collatz Conjecture</h3>
+        <span class="tag">while loop</span>
+      </div>
+      <div class="lab-body">
+        <label>Start with any positive integer</label>
+        <div style="display:flex;gap:0.5rem;">
+          <input class="lab-input" type="number" id="collatzInput" min="1" max="9999" value="27" style="max-width:140px;"/>
+          <button class="lab-btn" onclick="runCollatz()">Run</button>
+        </div>
+        <div class="result-box info" id="collatzInfo" style="margin-top:0.75rem;">Collatz: keep dividing by 2 (even) or ×3+1 (odd) until you reach 1.</div>
+        <div class="collatz-vis" id="collatzVis"></div>
+      </div>
+    </div>
+
+    <!-- DO-WHILE — Random Dice -->
+    <div class="lab-card">
+      <div class="lab-card-head">
+        <h3>Lucky Dice Roller</h3>
+        <span class="tag">do-while loop</span>
+      </div>
+      <div class="lab-body">
+        <label>Roll until you hit a target (1–6)</label>
+        <div style="display:flex;gap:0.75rem;align-items:center;flex-wrap:wrap;">
+          <span style="font-family:var(--mono);font-size:0.75rem;color:var(--muted);">Target:</span>
+          <input class="lab-input" type="number" id="diceTarget" min="1" max="6" value="6" style="max-width:70px;"/>
+          <button class="lab-btn" onclick="rollDice()">Roll!</button>
+        </div>
+        <div class="result-box" id="diceResult" style="margin-top:0.75rem;">Press Roll to start.</div>
+        <div id="diceHistory" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:0.75rem;max-height:80px;overflow:auto;"></div>
+      </div>
+    </div>
+
+    <!-- FOR...OF — Array Processing -->
+    <div class="lab-card">
+      <div class="lab-card-head">
+        <h3>Array Processor</h3>
+        <span class="tag">for...of · for...in</span>
+      </div>
+      <div class="lab-body">
+        <label>Enter comma-separated numbers</label>
+        <input class="lab-input" type="text" id="arrayInput" value="3, 17, -5, 42, 8, -11, 0, 99"/>
+        <div class="lab-row">
+          <button class="lab-btn" onclick="processArray()">Analyse</button>
+        </div>
+        <div class="result-box" id="arrayResult" style="margin-top:0.75rem;">Press Analyse to process the array.</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ══════════════════════════════════
+     SECTION 3 — COMBINED
+════════════════════════════════════ -->
+<section class="section reveal" id="combined">
+  <div class="section-header">
+    <div class="section-num">03</div>
+    <div class="section-title">Loops + Conditionals <em>Combined</em></div>
+  </div>
+  <div class="lab-grid">
+
+    <!-- FizzBuzz -->
+    <div class="lab-card" style="grid-column:span 2;">
+      <div class="lab-card-head">
+        <h3>FizzBuzz Visualiser</h3>
+        <span class="tag">for loop + if/else if/else</span>
+      </div>
+      <div class="lab-body">
+        <div style="display:flex;gap:1rem;align-items:flex-end;flex-wrap:wrap;margin-bottom:1rem;">
+          <div>
+            <label>Count up to</label>
+            <input class="lab-input" type="number" id="fizzMax" min="5" max="200" value="60" style="max-width:90px;"/>
+          </div>
+          <div>
+            <label>Fizz divisor</label>
+            <input class="lab-input" type="number" id="fizzDiv" min="2" max="20" value="3" style="max-width:80px;"/>
+          </div>
+          <div>
+            <label>Buzz divisor</label>
+            <input class="lab-input" type="number" id="buzzDiv" min="2" max="20" value="5" style="max-width:80px;"/>
+          </div>
+          <button class="lab-btn" onclick="runFizzBuzz()">Generate</button>
+        </div>
+        <div style="display:flex;gap:1.5rem;margin-bottom:1rem;font-family:var(--mono);font-size:0.72rem;flex-wrap:wrap;">
+          <span>⬛ FizzBuzz</span>
+          <span style="color:var(--rust);">■ Fizz</span>
+          <span style="color:var(--forest);">■ Buzz</span>
+          <span style="color:var(--muted);">■ Plain</span>
+        </div>
+        <div class="fizz-grid" id="fizzGrid"></div>
+      </div>
+    </div>
+
+    <!-- Prime Sieve -->
+    <div class="lab-card">
+      <div class="lab-card-head">
+        <h3>Prime Sieve</h3>
+        <span class="tag">nested for + if</span>
+      </div>
+      <div class="lab-body">
+        <label>Find primes up to</label>
+        <div style="display:flex;gap:0.75rem;">
+          <input class="lab-input" type="number" id="sieveMax" min="10" max="300" value="100" style="max-width:100px;"/>
+          <button class="lab-btn" onclick="runSieve()">Run Sieve</button>
+        </div>
+        <div class="result-box info" id="sieveInfo" style="margin-top:0.75rem;">Primes shown in dark. Composites crossed out.</div>
+        <div class="sieve-grid" id="sieveGrid" style="margin-top:0.75rem;"></div>
+      </div>
+    </div>
+
+    <!-- Pattern Generator -->
+    <div class="lab-card">
+      <div class="lab-card-head">
+        <h3>Pattern Generator</h3>
+        <span class="tag">nested loops + conditionals</span>
+      </div>
+      <div class="lab-body">
+        <div class="pattern-controls">
+          <div>
+            <label>Rows</label>
+            <input class="lab-input" type="number" id="patRows" min="1" max="15" value="7" style="max-width:70px;" oninput="drawPattern()"/>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="p-btn active" id="pt-triangle" onclick="setPattern('triangle')">Triangle</button>
+            <button class="p-btn" id="pt-diamond" onclick="setPattern('diamond')">Diamond</button>
+            <button class="p-btn" id="pt-checker" onclick="setPattern('checker')">Checker</button>
+            <button class="p-btn" id="pt-pyramid" onclick="setPattern('pyramid')">Pyramid</button>
+          </div>
+        </div>
+        <div class="pattern-out" id="patternOut"></div>
+      </div>
+    </div>
+
+    <!-- Bar Chart Sorter -->
+    <div class="lab-card" style="grid-column:span 2;">
+      <div class="lab-card-head">
+        <h3>Sorting Visualiser</h3>
+        <span class="tag">bubble sort · for loop + if + swap</span>
+      </div>
+      <div class="lab-body">
+        <div class="viz-container">
+          <div class="viz-toolbar">
+            <label>Values:</label>
+            <input class="lab-input" type="text" id="sortInput" value="64, 34, 25, 12, 22, 11, 90" style="flex:1;max-width:320px;background:#2a2820;border-color:#444;color:#f0e8d0;"/>
+            <button class="lab-btn" onclick="startSort()">Bubble Sort</button>
+            <button class="lab-btn" style="background:var(--slate)" onclick="shuffleBars()">Shuffle</button>
+          </div>
+          <div class="viz-canvas" id="sortCanvas"></div>
+        </div>
+        <div class="result-box info" id="sortInfo" style="margin-top:0.75rem;">For each pair of adjacent elements, swap if out of order — repeat until sorted.</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<footer>
+  JavaScript <span>Conditionals &amp; Loops</span> — All logic runs live in your browser. Zero libraries.
+</footer>
+
+<script>
+// ══════════════════════════════════════════
+// CONDITIONALS
+// ══════════════════════════════════════════
+
+// ── Grade Calculator (if / else if / else) ──
+function calcGrade() {
+  const score = parseFloat(document.getElementById('scoreInput').value);
+  const letter = document.getElementById('gradeLetter');
+  const fill   = document.getElementById('gradeFill');
+  const msg    = document.getElementById('gradeMsg');
+  const code   = document.getElementById('gradeCode');
+
+  if (isNaN(score) || score < 0 || score > 100) {
+    letter.textContent = '—';
+    letter.style.color = 'var(--border)';
+    fill.style.width = '0%';
+    msg.textContent = 'Enter a valid score (0–100)';
+    code.textContent = '';
+    return;
+  }
+
+  let grade, color, message;
+
+  if (score >= 90) {
+    grade = 'A'; color = 'var(--forest)'; message = 'Excellent! Outstanding performance.';
+  } else if (score >= 80) {
+    grade = 'B'; color = '#2a7a4a'; message = 'Great work! Above average.';
+  } else if (score >= 70) {
+    grade = 'C'; color = 'var(--gold)'; message = 'Good. Meets expectations.';
+  } else if (score >= 60) {
+    grade = 'D'; color = '#c97a20'; message = 'Below average. Room to improve.';
+  } else {
+    grade = 'F'; color = 'var(--rust)'; message = 'Did not meet the minimum.';
+  }
+
+  letter.textContent = grade;
+  letter.style.color = color;
+  fill.style.width = score + '%';
+  fill.style.background = color;
+  msg.textContent = message;
+  code.textContent = `score=${score} → "${grade}" (${message})`;
+  code.className = 'result-box ' + (score >= 70 ? 'ok' : score >= 60 ? 'warn' : 'err');
+}
+
+// ── Season Selector (switch) ──
+function setSeason(month) {
+  const tabs = document.querySelectorAll('.s-tab');
+  tabs.forEach(t => t.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+
+  let icon, name, desc, bg;
+  switch (true) {
+    case (month === 3 || month === 4 || month === 5):
+      icon = '🌸'; name = 'Spring'; desc = 'Mar · Apr · May — Blossoms & fresh beginnings'; bg = '#fffbeb'; break;
+    case (month === 6 || month === 7 || month === 8):
+      icon = '☀️'; name = 'Summer'; desc = 'Jun · Jul · Aug — Long sunny days'; bg = '#fef9c3'; break;
+    case (month === 9 || month === 10 || month === 11):
+      icon = '🍂'; name = 'Autumn'; desc = 'Sep · Oct · Nov — Golden falling leaves'; bg = '#fff7ed'; break;
+    default:
+      icon = '❄️'; name = 'Winter'; desc = 'Dec · Jan · Feb — Cold & frosty days'; bg = '#eff6ff';
+  }
+
+  document.getElementById('seasonIcon').textContent = icon;
+  document.getElementById('seasonName').textContent = name;
+  document.getElementById('seasonDesc').textContent = desc;
+  document.getElementById('seasonDisplay').style.background = bg;
+}
+
+// ── Number Analyser (ternary + nested if) ──
+function analyseNum() {
+  const val = document.getElementById('numInput').value.trim();
+  const result = document.getElementById('numResult');
+  if (val === '') { result.textContent = 'Awaiting input…'; result.className = 'result-box'; return; }
+
+  const n = Number(val);
+  if (!Number.isInteger(n)) { result.textContent = 'Please enter a whole integer.'; result.className = 'result-box warn'; return; }
+
+  const parity   = n % 2 === 0 ? 'Even' : 'Odd';
+  const sign     = n > 0 ? 'Positive' : n < 0 ? 'Negative' : 'Zero';
+  const abs      = Math.abs(n);
+  const isPerfSq = Math.sqrt(abs) % 1 === 0 ? `(perfect square: √${abs} = ${Math.sqrt(abs)})` : '';
+  const digits   = String(abs).replace('-','').length;
+
+  result.innerHTML = `
+    <b>${n}</b> is <b>${sign}</b> and <b>${parity}</b>.<br>
+    Absolute value: ${abs}. Digits: ${digits}. ${isPerfSq}<br>
+    Ternary: <code>${n} % 2 === 0 ? "Even" : "Odd"</code> → "${parity}"
+  `;
+  result.className = 'result-box ok';
+}
+
+// ── Truthy / Falsy ──
+function setTruthyVal(v) {
+  document.getElementById('truthyInput').value = v;
+}
+
+function testTruthy() {
+  let raw = document.getElementById('truthyInput').value;
+  const result = document.getElementById('truthyResult');
+  let val;
+
+  // parse common JS values
+  if (raw === '') val = '';
+  else if (raw === 'null') val = null;
+  else if (raw === 'undefined') val = undefined;
+  else if (raw === 'true') val = true;
+  else if (raw === 'false') val = false;
+  else if (raw === 'NaN') val = NaN;
+  else if (!isNaN(Number(raw))) val = Number(raw);
+  else val = raw;
+
+  const isTruthy = !!val;
+  const fallback = val ?? '⟵ nullish, fallback to "DEFAULT"';
+  result.innerHTML = `
+    <b>${JSON.stringify(val)}</b> is <b>${isTruthy ? '✅ TRUTHY' : '❌ FALSY'}</b><br>
+    Boolean(${JSON.stringify(val)}) → <b>${isTruthy}</b><br>
+    Nullish coalescing (??): ${JSON.stringify(val)} ?? "DEFAULT" → <b>"${fallback}"</b>
+  `;
+  result.className = 'result-box ' + (isTruthy ? 'ok' : 'warn');
+}
+
+// ══════════════════════════════════════════
+// LOOPS
+// ══════════════════════════════════════════
+
+// ── Multiplication Table (for loop) ──
+function buildTable() {
+  const n = parseInt(document.getElementById('multNum').value) || 7;
+  const tbl = document.getElementById('multTable');
+  let html = '<thead><tr><th>×</th><th>Result</th><th>Expression</th></tr></thead><tbody>';
+
+  for (let i = 1; i <= 12; i++) {
+    const res = n * i;
+    const hi = i % 2 === 0 ? ' class="highlight"' : '';
+    html += `<tr${hi}><td>${n} × ${i}</td><td>${res}</td><td>${n} × ${i} = ${res}</td></tr>`;
+  }
+
+  tbl.innerHTML = html + '</tbody>';
+}
+buildTable();
+
+// ── Collatz Conjecture (while loop) ──
+function runCollatz() {
+  let n = parseInt(document.getElementById('collatzInput').value);
+  if (!n || n < 1) return;
+
+  const seq = [n];
+  let steps = 0;
+
+  // while loop: keep going until n reaches 1
+  while (n !== 1) {
+    if (n % 2 === 0) {
+      n = n / 2;           // even: divide by 2
+    } else {
+      n = 3 * n + 1;       // odd: multiply by 3 and add 1
+    }
+    seq.push(n);
+    steps++;
+    if (steps > 10000) break; // safety
+  }
+
+  const max = Math.max(...seq);
+  const vis = document.getElementById('collatzVis');
+  vis.innerHTML = seq.map(v => {
+    const h = Math.round((v / max) * 110);
+    const hue = Math.round((v / max) * 240);
+    return `<div class="c-bar" style="height:${Math.max(h,3)}px;background:hsl(${hue},65%,45%)" title="${v}"></div>`;
+  }).join('');
+
+  const info = document.getElementById('collatzInfo');
+  info.textContent = `Steps to reach 1: ${steps} | Peak value: ${max} | Sequence length: ${seq.length}`;
+  info.className = 'result-box ok';
+}
+
+// ── Dice Roller (do-while) ──
+function rollDice() {
+  const target = parseInt(document.getElementById('diceTarget').value) || 6;
+  if (target < 1 || target > 6) return;
+
+  const rolls = [];
+  let roll;
+
+  // do-while: always roll at least once
+  do {
+    roll = Math.floor(Math.random() * 6) + 1;
+    rolls.push(roll);
+  } while (roll !== target && rolls.length < 50);
+
+  const faces = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
+  const hist = document.getElementById('diceHistory');
+  hist.innerHTML = rolls.map((r, i) => {
+    const isLast = i === rolls.length - 1;
+    return `<span style="font-size:${isLast ? '1.8rem' : '1.2rem'};${isLast ? 'color:var(--forest)' : 'color:var(--muted)'};transition:font-size 0.3s">${faces[r]}</span>`;
+  }).join('');
+
+  const result = document.getElementById('diceResult');
+  if (rolls[rolls.length - 1] === target) {
+    result.textContent = `Hit ${target} after ${rolls.length} roll${rolls.length > 1 ? 's' : ''}! Rolls: ${rolls.join(' → ')}`;
+    result.className = 'result-box ok';
+  } else {
+    result.textContent = `Stopped after 50 rolls without hitting ${target}.`;
+    result.className = 'result-box warn';
+  }
+}
+
+// ── Array Processor (for...of, for...in) ──
+function processArray() {
+  const raw = document.getElementById('arrayInput').value;
+  const nums = raw.split(',').map(s => parseFloat(s.trim())).filter(n => !isNaN(n));
+  if (!nums.length) return;
+
+  let sum = 0, min = nums[0], max = nums[0], positives = [], negatives = [];
+
+  // for...of loop
+  for (const n of nums) {
+    sum += n;
+    if (n < min) min = n;
+    if (n > max) max = n;
+    if (n > 0) positives.push(n);
+    else if (n < 0) negatives.push(n);
+  }
+
+  const avg = (sum / nums.length).toFixed(2);
+  const r = document.getElementById('arrayResult');
+  r.innerHTML = `
+    Count: <b>${nums.length}</b> | Sum: <b>${sum}</b> | Avg: <b>${avg}</b><br>
+    Min: <b>${min}</b> | Max: <b>${max}</b><br>
+    Positives (${positives.length}): ${positives.join(', ') || 'none'}<br>
+    Negatives (${negatives.length}): ${negatives.join(', ') || 'none'}
+  `;
+  r.className = 'result-box ok';
+}
+
+// ══════════════════════════════════════════
+// COMBINED
+// ══════════════════════════════════════════
+
+// ── FizzBuzz (for + if/else if/else) ──
+function runFizzBuzz() {
+  const max  = Math.min(parseInt(document.getElementById('fizzMax').value) || 60, 200);
+  const fd   = parseInt(document.getElementById('fizzDiv').value) || 3;
+  const bd   = parseInt(document.getElementById('buzzDiv').value) || 5;
+  const grid = document.getElementById('fizzGrid');
+  let html = '';
+
+  for (let i = 1; i <= max; i++) {
+    let cls, label;
+    if (i % fd === 0 && i % bd === 0) {
+      cls = 'fizzbuzz'; label = 'FB';
+    } else if (i % fd === 0) {
+      cls = 'fizz'; label = 'F';
+    } else if (i % bd === 0) {
+      cls = 'buzz'; label = 'B';
+    } else {
+      cls = 'plain'; label = i;
+    }
+    html += `<div class="fizz-cell ${cls}" title="${i}" style="animation-delay:${i*8}ms">${label}</div>`;
+  }
+  grid.innerHTML = html;
+}
+runFizzBuzz();
+
+// ── Prime Sieve (nested for + if) ──
+function runSieve() {
+  const max = Math.min(parseInt(document.getElementById('sieveMax').value) || 100, 300);
+  const grid = document.getElementById('sieveGrid');
+  const info = document.getElementById('sieveInfo');
+
+  // Sieve of Eratosthenes
+  const isPrime = new Array(max + 1).fill(true);
+  isPrime[0] = isPrime[1] = false;
+
+  for (let i = 2; i * i <= max; i++) {
+    if (isPrime[i]) {
+      for (let j = i * i; j <= max; j += i) {
+        isPrime[j] = false;
+      }
+    }
+  }
+
+  const primes = [];
+  let html = '';
+  for (let n = 2; n <= max; n++) {
+    if (isPrime[n]) primes.push(n);
+    html += `<div class="sieve-cell ${isPrime[n] ? 'prime' : 'composite'}" title="${isPrime[n]?'Prime':'Composite'}: ${n}">${n}</div>`;
+  }
+  grid.innerHTML = html;
+  info.textContent = `Found ${primes.length} primes up to ${max}. Largest: ${primes[primes.length-1]}`;
+  info.className = 'result-box ok';
+}
+runSieve();
+
+// ── Pattern Generator (nested loops + conditionals) ──
+let currentPattern = 'triangle';
+function setPattern(p) {
+  currentPattern = p;
+  document.querySelectorAll('.p-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('pt-' + p).classList.add('active');
+  drawPattern();
+}
+
+function drawPattern() {
+  const rows = Math.min(parseInt(document.getElementById('patRows').value) || 7, 15);
+  let out = '';
+
+  if (currentPattern === 'triangle') {
+    for (let i = 1; i <= rows; i++) {
+      for (let j = 0; j < i; j++) out += '★ ';
+      out += '\n';
+    }
+  } else if (currentPattern === 'diamond') {
+    for (let i = 1; i <= rows; i++) {
+      out += ' '.repeat(rows - i);
+      for (let j = 0; j < 2 * i - 1; j++) out += (j % 2 === 0 ? '◆' : '◇');
+      out += '\n';
+    }
+    for (let i = rows - 1; i >= 1; i--) {
+      out += ' '.repeat(rows - i);
+      for (let j = 0; j < 2 * i - 1; j++) out += (j % 2 === 0 ? '◆' : '◇');
+      out += '\n';
+    }
+  } else if (currentPattern === 'checker') {
+    for (let i = 0; i < rows; i++) {
+      for (let j = 0; j < rows; j++) {
+        out += (i + j) % 2 === 0 ? '██' : '░░';
+      }
+      out += '\n';
+    }
+  } else if (currentPattern === 'pyramid') {
+    for (let i = 1; i <= rows; i++) {
+      out += ' '.repeat(rows - i);
+      for (let j = 1; j <= 2 * i - 1; j++) {
+        if (j === 1 || j === 2 * i - 1 || i === rows) out += '▲';
+        else out += ' ';
+      }
+      out += '\n';
+    }
+  }
+
+  document.getElementById('patternOut').textContent = out;
+}
+drawPattern();
+
+// ── Bubble Sort Visualiser ──
+let sortData = [];
+let isSorting = false;
+
+function parseSortInput() {
+  return document.getElementById('sortInput').value
+    .split(',').map(s => parseInt(s.trim())).filter(n => !isNaN(n));
+}
+
+function renderBars(arr, highlighted = [], sorted = []) {
+  const canvas = document.getElementById('sortCanvas');
+  const max = Math.max(...arr);
+  canvas.innerHTML = arr.map((v, i) => {
+    const h = Math.round((v / max) * 160) + 10;
+    let bg = 'var(--rust)';
+    if (sorted.includes(i)) bg = 'var(--forest)';
+    else if (highlighted.includes(i)) bg = 'var(--gold)';
+    return `<div class="bar" style="height:${h}px;background:${bg};flex:1;">
+      <span class="bar-val">${v}</span>
+    </div>`;
+  }).join('');
+}
+
+function shuffleBars() {
+  if (isSorting) return;
+  sortData = parseSortInput();
+  for (let i = sortData.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [sortData[i], sortData[j]] = [sortData[j], sortData[i]];
+  }
+  document.getElementById('sortInput').value = sortData.join(', ');
+  renderBars(sortData);
+}
+
+async function startSort() {
+  if (isSorting) return;
+  sortData = parseSortInput();
+  if (sortData.length < 2) return;
+  isSorting = true;
+
+  const arr = [...sortData];
+  const n = arr.length;
+  const sortedIndices = [];
+  const info = document.getElementById('sortInfo');
+  let swaps = 0, comparisons = 0;
+
+  // Bubble Sort — outer for loop
+  for (let i = 0; i < n - 1; i++) {
+    let swapped = false;
+
+    // inner for loop
+    for (let j = 0; j < n - i - 1; j++) {
+      comparisons++;
+      renderBars(arr, [j, j + 1], sortedIndices);
+      info.textContent = `Pass ${i+1} | Comparing arr[${j}]=${arr[j]} and arr[${j+1}]=${arr[j+1]} | Swaps: ${swaps} | Comparisons: ${comparisons}`;
+      await sleep(200);
+
+      // conditional swap
+      if (arr[j] > arr[j + 1]) {
+        [arr[j], arr[j + 1]] = [arr[j + 1], arr[j]];
+        swapped = true;
+        swaps++;
+      }
+    }
+    sortedIndices.push(n - 1 - i);
+
+    // if no swaps in this pass — array is sorted early
+    if (!swapped) break;
+  }
+
+  sortedIndices.push(...Array.from({length: n}, (_, i) => i).filter(i => !sortedIndices.includes(i)));
+  renderBars(arr, [], Array.from({length: n}, (_, i) => i));
+  info.textContent = `✅ Sorted! ${swaps} swaps, ${comparisons} comparisons. Result: [${arr.join(', ')}]`;
+  info.className = 'result-box ok';
+  isSorting = false;
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// init sort bars
+sortData = parseSortInput();
+renderBars(sortData);
+
+// ── SCROLL REVEAL ──
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('on'); });
+}, { threshold: 0.08 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
